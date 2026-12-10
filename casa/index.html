@@ -223,7 +223,7 @@ const P = {
   pendant(n=1,span=0){ const g=new THREE.Group(); for(let i=0;i<n;i++){ const z=n>1? -span/2+span/(n-1)*i:0;
       cyl(g,0.004,0.75,0,WH-0.75,z,M.dark,4); cyl(g,0.2,0.22,0,1.62,z,M.acc,20,0.05); cyl(g,0.17,0.02,0,1.62,z,M.lampOn,20);} return g; },
   kitchen(len,{upper=true,sink=null,hob=null}={}){ const g=new THREE.Group();
-    b(g,len,0.1,0.55,0,0,-0.02,M.dark); b(g,len,0.76,0.6,0,0.1,0,M.cab); b(g,len+0.02,0.04,0.63,0,0.86,0.01,M.counter);
+    b(g,len,0.1,0.55,0,0,-0.02,M.dark); b(g,len,0.76,0.58,0,0.1,-0.01,M.cab); b(g,len,0.04,0.6,0,0.86,0,M.counter);
     const n=Math.round(len/0.6); for(let i=1;i<n;i++) b(g,0.01,0.7,0.01,-len/2+len/n*i,0.13,0.305,M.dark,false);
     for(let i=0;i<n;i++) b(g,0.3,0.02,0.02,-len/2+len/n*(i+.5),0.78,0.31,M.metal,false);
     if(upper){ b(g,len,0.72,0.35,0,1.48,-0.125,M.cab); for(let i=1;i<n;i++) b(g,0.01,0.7,0.01,-len/2+len/n*i,1.49,0.055,M.dark,false);
@@ -460,7 +460,7 @@ function buildParter(){
   pbox(g,3.95,4.62,5.2,4.97,1.5,2.2,M.cab);
   place(g,P.boiler(),5.43,4.71,0);
   // Bucătărie
-  place(g,P.kitchen(2.8,{upper:false,sink:0.3}),9.85,0.77,0);
+  place(g,P.kitchen(3.57,{upper:false,sink:-0.1}),10.215,0.6,0);
   place(g,P.kitchen(1.63,{upper:true,hob:0.0}),8.75,1.885,90);
   place(g,P.fridge(),8.76,3.01,90);
   place(g,P.island(1.75,0.85),11.0,2.85,0);
