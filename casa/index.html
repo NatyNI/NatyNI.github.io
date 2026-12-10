@@ -360,26 +360,24 @@ function terrain(g,base){
   const G=base+GL, t=new THREE.Group(); t.userData.keep=true; g.add(t);
   const blk=(x1,y1,x2,y2)=>{ pbox(t,x1,y1,x2,y2,base-0.5,base+0.3,M.earth2,false); pbox(t,x1,y1,x2,y2,base+0.3,G-0.06,M.earth,false); pbox(t,x1,y1,x2,y2,G-0.06,G,M.grass,false); };
   const low=(x1,y1,x2,y2)=>{ pbox(t,x1,y1,x2,y2,base-0.5,base-0.06,M.earth2,false); pbox(t,x1,y1,x2,y2,base-0.06,base-0.01,M.grass,false); };
-  // upper garden (west, north, south) and soil under the part of the house without basement
-  blk(-2.5,-3.5,20.5,-0.95); blk(-2.5,-0.95,0,16.5); blk(0,-0.95,12.3,0); blk(0,9.8,12.3,16.5); blk(12.3,10.55,20.5,16.5);
+  // upper garden all around; soil under the part of the house without basement
+  blk(-2.5,-3.5,20.5,-0.95); blk(-2.5,-0.95,0,16.5); blk(0,-0.95,12.3,0); blk(0,9.8,12.15,16.5);
+  blk(14.35,-0.95,20.5,16.5); blk(12.15,12.9,14.35,16.5); blk(12.3,-0.95,14.35,-0.8);
   blk(0,0,5.7,9.8);
-  // lower garden on the east side, at basement level
-  low(12.3,-0.95,20.5,10.55);
-  // retaining walls between the two levels
-  pbox(t,12.3,-0.95,20.5,-0.8,base-0.06,G+0.12,M.stone); pbox(t,12.3,10.4,18.4,10.55,base-0.06,G+0.12,M.stone); pbox(t,19.9,10.4,20.5,10.55,base-0.06,G+0.12,M.stone);
-  // garden steps between the two levels (south-east)
-  const n=9, rh=GL/n, run=2.4/n;
-  for(let i=0;i<n;i++){ const y1=10.55+i*run; pbox(t,18.4,y1,19.9,y1+run,base-0.06,base+(i+1)*rh,M.stone); }
-  pbox(t,18.3,10.4,18.4,12.95,base-0.06,G+0.12,M.stone); pbox(t,19.9,10.4,20.0,12.95,base-0.06,G+0.12,M.stone);
-  // paved area under the terrace + path from the terrace stair
-  pbox(t,12.3,-0.8,16.45,10.4,base-0.02,base+0.02,M.slab,false);
-  for(let y=-0.3;y<10.4;y+=0.5) pbox(t,12.3,y-0.01,16.45,y+0.01,base+0.02,base+0.025,M.dark,false);
-  for(let y=8.9;y<10.3;y+=0.62) pbox(t,16.6,y,17.5,y+0.5,base-0.01,base+0.02,M.stone,false);
-  for(let x=17.6;x<19.9;x+=0.62) pbox(t,x,9.6,x+0.5,10.3,base-0.01,base+0.02,M.stone,false);
+  // narrow pit (~2 m) along the basement doors, under the inner half of the terrace
+  pbox(t,14.2,-0.95,14.35,12.9,base-0.06,G+0.12,M.stone); pbox(t,12.15,9.8,12.3,12.9,base-0.06,G+0.12,M.stone); pbox(t,12.3,-0.95,14.35,-0.8,base-0.06,G+0.12,M.stone);
+  pbox(t,12.3,-0.8,14.2,10.4,base-0.02,base+0.02,M.slab,false);
+  for(let y=-0.3;y<10.4;y+=0.5) pbox(t,12.3,y-0.01,14.2,y+0.01,base+0.02,base+0.025,M.dark,false);
+  // steps from the garden down into the pit (9 risers)
+  const n=9, rh=GL/n, run=2.5/n;
+  for(let i=0;i<n;i++){ const y2=12.9-i*run, y1=y2-run; pbox(t,12.3,y1,14.2,y2,base-0.06,G-(i+1)*rh,M.stone); }
+  // garden path from the terrace stair to the pit steps
+  for(let y=6.3;y<13.9;y+=0.62) pbox(t,16.5,y,17.5,y+0.5,G,G+0.03,M.stone,false);
+  for(let x=13.0;x<16.5;x+=0.62) pbox(t,x,12.95,x+0.5,13.85,G,G+0.03,M.stone,false);
   // garden touches
   for(const [x,y,h] of [[19.8,-2.4,2.6],[-1.4,12.5,2.8],[9.5,14.8,2.4],[-1.6,-2.2,2.2]]){ cyl(t,0.12,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.28,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
-  for(const [x,y,h] of [[20.0,4.6,2.8],[19.6,-0.2,2.2]]){ cyl(t,0.12,h*0.45,X(x),base,Z(y),M.wood2,8); sph(t,h*0.28,X(x),base+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,base+h*0.75,Z(y)+0.2,M.leaf2); }
-  for(const [x,y] of [[3,12],[6,12.6],[18.4,0.3],[18.8,4.6]]) sph(t,0.4,X(x),(x>12.3&&y<10.4?base:G)+0.2,Z(y),M.leaf2);
+  for(const [x,y,h] of [[20.0,4.6,2.8],[19.6,-0.2,2.2]]){ cyl(t,0.12,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.28,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
+  for(const [x,y] of [[3,12],[6,12.6],[18.4,0.3],[18.8,4.6]]) sph(t,0.4,X(x),G+0.2,Z(y),M.leaf2);
   return t;
 }
 /* ===================== PARTER ===================== */
@@ -484,14 +482,14 @@ function buildParter(){
   // plinth (demisol seen from outside) + walkway at garden level
   F.plinth=pbox(bal,0,0,12.3,9.8,-FH,-0.25,M.wall);
   F.terrain=terrain(bal,-FH);
-  for(const y of [-0.45,2.4,5.2,7.9,10.25]) pbox(bal,16.2,y-0.1,16.4,y+0.1,-FH,-0.3,M.wall);
+  for(const y of [-0.45,2.4,5.2,7.9,10.25]) pbox(bal,16.2,y-0.1,16.4,y+0.1,-FH+GL,-0.3,M.wall);
   pbox(bal,16.2,-0.6,16.4,10.4,-0.55,-0.3,M.wall);
   // landing + stair down to garden (16 risers)
   pbox(bal,16.4,3.0,17.6,4.2,-0.32,0,M.slab); for(let y=3.0;y<4.2;y+=0.15) pbox(bal,16.4,y,17.6,y+0.13,-0.02,0,M.deck,false);
-  const rh=FH/16;
-  for(let i=0;i<16;i++){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,16.4,y1,17.6,y1+0.28,-FH,top,M.slab); pbox(bal,16.4,y1,17.6,y1+0.28,top-0.03,top,M.deck,false);
+  const rh=(FH-GL)/7;
+  for(let i=0;i<7;i++){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,16.4,y1,17.6,y1+0.28,-FH+GL,top,M.slab); pbox(bal,16.4,y1,17.6,y1+0.28,top-0.03,top,M.deck,false);
     pbox(bal,17.56,y1,17.6,y1+0.28,top,top+0.95,M.glass,false); pbox(bal,16.4,y1,16.44,y1+0.28,top,top+0.95,M.glass,false); }
-  for(let i=0;i<16;i+=3){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,17.55,y1,17.61,y1+0.05,top,top+1.0,M.dark); }
+  for(let i=0;i<7;i+=3){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,17.55,y1,17.61,y1+0.05,top,top+1.0,M.dark); }
   // balustrade around terrace
   const rail=(x1,y1,x2,y2)=>{ pbox(bal,x1,y1,x2,y2,0,1.0,M.glass,false); const hx=Math.abs(x2-x1)>Math.abs(y2-y1);
     if(hx) pbox(bal,x1,(y1+y2)/2-0.03,x2,(y1+y2)/2+0.03,0.98,1.03,M.dark); else pbox(bal,(x1+x2)/2-0.03,y1,(x1+x2)/2+0.03,y2,0.98,1.03,M.dark); };
@@ -692,8 +690,8 @@ const TOUR = [
   V('P','Birou','Birou sub fereastră, dulap pe tot peretele',[3.55,1.6,7.5],[0.8,0.7,8.7]),
   V('P','Baie 2','WC și lavoar pe perete, duș walk-in pe toată lățimea',[4.3,1.65,6.75],[5.2,0.6,9.2]),
   V('P','Ieșire din bucătărie','Ușa bucătăriei se deschide direct spre terasă și grătar',[10.0,1.6,3.85],[16.0,0.6,3.85]),
-  V('P','Scări spre terasă','Scara pornește de jos, de la nivelul demisolului, și urcă direct pe terasă',[22.0,-0.6,13.0],[16.6,-1.4,5.2]),
-  V('P','Sub terasă','Spațiu liber și pavat sub terasă, la nivelul ușilor demisolului; stâlpii sunt pe margine',[18.8,-1.25,0.6],[12.6,-2.1,6.8]),
+  V('P','Scări spre terasă','Scara urcă din grădină pe terasă, lângă ușa bucătăriei',[22.0,0.2,13.0],[16.6,-0.8,5.0]),
+  V('P','Sub terasă','Groapa de ~2 m din fața ușilor demisolului, sub jumătatea dinspre casă a terasei; trepte coboară din grădină',[19.5,1.0,15.5],[13.4,-2.4,7.0]),
   V('P','Terasă','Terasă mare: grătar cu blat, masă pentru 6 sub pergolă, șezlonguri, trepte spre grădină',[18.6,3.4,11.8],[13.6,0.3,3.2]),
   OV.E,
   V('E','Living etaj','Perete de sticlă deschis spre loggia cu vedere spre oraș',[5.3,1.65,5.6],[0.2,1.0,7.2]),
@@ -704,7 +702,7 @@ const TOUR = [
   V('E','Dormitor 3','Pat 180×200, dulap în nișă, birou',[8.75,1.6,5.75],[11.3,0.6,8.8]),
   V('E','Baie mare','Lavoar dublu, duș walk-in în colț, WC',[6.55,1.7,6.8],[7.3,0.5,9.3]),
   OV.D,
-  V('D','Grădina de jos','Grădina de pe partea de est e la nivelul demisolului: ieși din ușile demisolului direct sub terasă',[19.0,1.7,9.6],[12.5,0.8,3.0]),
+  V('D','Curtea joasă','Curte îngustă și pavată în fața ușilor demisolului, cu zid de sprijin și iarbă deasupra',[13.25,1.6,10.1],[13.0,0.6,0.5]),
   V('D','Atelier','Bancuri de lucru cu panou de scule, dulap de scule, fierăstrău, rafturi; ușa spre exterior liberă',[8.75,1.65,6.3],[11.4,0.7,8.6]),
   V('D','Cameră tehnică','Puffer, boiler, centrală, vas de expansiune, tablouri electrice, invertor și baterii',[11.7,1.65,2.6],[9.4,1.0,4.3]),
   V('D','Scară & depozitare','Rafturi metalice pe toată lungimea, dulap închis',[7.8,1.6,9.2],[6.4,0.9,4.5]),
