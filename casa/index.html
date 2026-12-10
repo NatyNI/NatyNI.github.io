@@ -123,7 +123,7 @@ const M = {
   white:std('#f7f7f5',{roughness:.2}), metal:std('#2a2a2a',{roughness:.35,metalness:.7}), dark:std('#2e2c2a',{roughness:.6}),
   screen:std('#111214',{roughness:.2,metalness:.2}), mirror:std('#d3dde2',{roughness:.12,metalness:.15}),
   glass:new THREE.MeshStandardMaterial({color:'#cfe3ea',transparent:true,opacity:.28,roughness:.05,metalness:.1,depthWrite:false}),
-  slab:std('#bdb5a9',{roughness:1}), grass:std('#a9b48f',{roughness:1}), deck:std('#9c7a5a',{roughness:.8}),
+  slab:std('#bdb5a9',{roughness:1}), grass:std('#7ea65a',{roughness:1}), earth:std('#8b6b4c',{roughness:1}), earth2:std('#6f523a',{roughness:1}), table:std('#ddd6ca',{roughness:1}), stone:std('#c9c2b6',{roughness:.9}), deck:std('#9c7a5a',{roughness:.8}),
   leaf:std('#5f7d4f',{roughness:.9}), leaf2:std('#7c9a63',{roughness:.9}), pot:std('#d8cfc2',{roughness:.8}),
   lampOn:new THREE.MeshStandardMaterial({color:'#fff4dc',emissive:'#ffdca0',emissiveIntensity:.9}),
   fire:new THREE.MeshStandardMaterial({color:'#ff9a3c',emissive:'#ff6a14',emissiveIntensity:1.1}),
@@ -350,10 +350,32 @@ function stairU(F,H=FH){
 
 function walkway(g,y0){
   const pav=M.slab;
-  const area=[[12.3,-0.8,14.2,10.6],[14.2,8.7,17.8,10.2]];
+  const area=[[12.3,-0.8,14.2,10.4]];
   for(const [x1,y1,x2,y2] of area){ pbox(g,x1,y1,x2,y2,y0-0.06,y0+0.02,pav,false);
     for(let y=y1+0.5;y<y2;y+=0.5) pbox(g,x1,y-0.01,x2,y+0.01,y0+0.02,y0+0.025,M.dark,false); }
-  pbox(g,14.2,-0.8,14.3,8.7,y0,y0+0.1,M.dark,false);
+}
+// terrain: base = demisol floor level in this group's coords; grass level G = base+1.55
+const GL=1.55;
+function terrain(g,base){
+  const G=base+GL, t=new THREE.Group(); t.userData.keep=true; g.add(t);
+  const blk=(x1,y1,x2,y2)=>{ pbox(t,x1,y1,x2,y2,base-0.5,base+0.3,M.earth2,false); pbox(t,x1,y1,x2,y2,base+0.3,G-0.06,M.earth,false); pbox(t,x1,y1,x2,y2,G-0.06,G,M.grass,false); };
+  blk(-2.5,-3.5,20.5,-0.95); blk(-2.5,-0.95,0,16.5); blk(0,-0.95,12.3,0); blk(14.35,-0.95,20.5,16.5);
+  blk(0,9.8,12.15,16.5); blk(12.15,12.9,14.35,16.5); blk(12.3,-0.95,14.35,-0.8);
+  blk(0,0,5.7,9.8);
+  // retaining walls of the sunken court (concrete, with parapet)
+  pbox(t,14.2,-0.95,14.35,12.9,base,G+0.12,M.stone); pbox(t,12.15,9.8,12.3,12.9,base,G+0.12,M.stone); pbox(t,12.3,-0.95,14.35,-0.8,base,G+0.12,M.stone);
+  // steps from garden down to the court (9 risers)
+  const n=9, rh=GL/n, run=2.5/n;
+  for(let i=0;i<n;i++){ const y2=12.9-i*run, y1=y2-run; pbox(t,12.3,y1,14.2,y2,base,G-i*rh,M.stone); }
+  pbox(t,12.3,12.9,12.34,12.9-2.5,G,G,M.stone);
+  for(let i=0;i<n;i+=1){ const y2=12.9-i*run; pbox(t,12.3,y2-run,12.34,y2,G-(i+1)*rh,G-(i+1)*rh+0.95,M.glass,false); }
+  // garden path from terrace stair to the court steps
+  for(let y=6.3;y<13.9;y+=0.62) pbox(t,16.5,y,17.5,y+0.5,G,G+0.03,M.stone,false);
+  for(let x=13.0;x<16.5;x+=0.62) pbox(t,x,12.95,x+0.5,13.85,G,G+0.03,M.stone,false);
+  // a few garden touches
+  for(const [x,y,h] of [[19.8,-2.4,2.6],[-1.4,12.5,2.8],[9.5,14.8,2.4],[-1.6,-2.2,2.2]]){ cyl(t,0.12,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.28,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
+  for(const [x,y] of [[15.2,11.2],[18.2,11.5],[3,12],[6,12.6]]) sph(t,0.4,X(x),G+0.2,Z(y),M.leaf2);
+  return t;
 }
 /* ===================== PARTER ===================== */
 function buildParter(){
@@ -457,13 +479,14 @@ function buildParter(){
   // plinth (demisol seen from outside) + walkway at garden level
   F.plinth=pbox(bal,0,0,12.3,9.8,-FH,-0.25,M.wall);
   walkway(bal,-FH);
-  for(const x of [14.3,16.3]) for(const y of [-0.5,2.4,5.2,7.9,10.3]) pbox(bal,x-0.1,y-0.1,x+0.1,y+0.1,-FH,-0.3,M.wall);
+  F.terrain=terrain(bal,-FH);
+  for(const x of [14.3,16.3]) for(const y of [-0.5,2.4,5.2,7.9,10.3]) pbox(bal,x-0.1,y-0.1,x+0.1,y+0.1,x<15?-FH:-FH+GL,-0.3,M.wall);
   // landing + stair down to garden (16 risers)
   pbox(bal,16.4,3.0,17.6,4.2,-0.32,0,M.slab); for(let y=3.0;y<4.2;y+=0.15) pbox(bal,16.4,y,17.6,y+0.13,-0.02,0,M.deck,false);
-  const rh=FH/16;
-  for(let i=0;i<16;i++){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,16.4,y1,17.6,y1+0.28,-FH,top,M.slab); pbox(bal,16.4,y1,17.6,y1+0.28,top-0.03,top,M.deck,false);
+  const rh=(FH-GL)/7;
+  for(let i=0;i<7;i++){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,16.4,y1,17.6,y1+0.28,-FH+GL,top,M.slab); pbox(bal,16.4,y1,17.6,y1+0.28,top-0.03,top,M.deck,false);
     pbox(bal,17.56,y1,17.6,y1+0.28,top,top+0.95,M.glass,false); pbox(bal,16.4,y1,16.44,y1+0.28,top,top+0.95,M.glass,false); }
-  for(let i=0;i<16;i+=3){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,17.55,y1,17.61,y1+0.05,top,top+1.0,M.dark); }
+  for(let i=0;i<7;i+=3){ const y1=4.2+i*0.28, top=-(i+1)*rh; pbox(bal,17.55,y1,17.61,y1+0.05,top,top+1.0,M.dark); }
   // balustrade around terrace
   const rail=(x1,y1,x2,y2)=>{ pbox(bal,x1,y1,x2,y2,0,1.0,M.glass,false); const hx=Math.abs(x2-x1)>Math.abs(y2-y1);
     if(hx) pbox(bal,x1,(y1+y2)/2-0.03,x2,(y1+y2)/2+0.03,0.98,1.03,M.dark); else pbox(bal,(x1+x2)/2-0.03,y1,(x1+x2)/2+0.03,y2,0.98,1.03,M.dark); };
@@ -582,6 +605,7 @@ function buildDemisol(){
   W(F,8.49,5.0,12.05,5.2);
 
   walkway(F.furn,0);
+  F.terrain=terrain(F.furn,0);
   room(F,'Scară & depozitare',5.95,0.3,8.29,9.5,M.tile2);
   room(F,'Cameră tehnică',8.49,0.3,12.05,5.0,M.tile);
   room(F,'Atelier',8.49,5.2,12.05,9.5,M.tile2);
@@ -627,7 +651,7 @@ for(const k in floors){ floors[k].furn.traverse(o=>{
     const m=new THREE.Mesh(G,cm[i%3]); m.scale.set(w,h,w); m.position.set(-Math.cos(a)*r, -0.3+h/2, Math.sin(a)*r); city.add(m); }
   scene.add(city); }
 // ground
-const ground=mesh(new THREE.CircleGeometry(40,48),M.grass,false); ground.rotation.x=-90*DEG; ground.position.y=-0.3; scene.add(ground);
+const ground=mesh(new THREE.CircleGeometry(40,48),M.table,false); ground.rotation.x=-90*DEG; ground.position.y=-0.3; scene.add(ground);
 
 /* ---------- view state ---------- */
 const state = { mode:'P', wallTarget:0.42, wall:0.42, offsets:{D:0,P:0,E:0}, offT:{D:0,P:0,E:0}, vis:{D:false,P:true,E:false} };
@@ -637,6 +661,7 @@ function setMode(m){
   else { state.offT={D:0,P:0,E:0}; for(const k in floors){ floors[k].root.visible=(k===m); } }
   for(const k in floors) floors[k].labels.visible = m!=='all' && state.wallTarget<0.6;
   if(floors.P.plinth) floors.P.plinth.visible = (m==='P');
+  if(floors.P.terrain) floors.P.terrain.visible = (m==='P');
   document.querySelectorAll('#floors button').forEach(b=>b.classList.toggle('on',b.dataset.f===m));
   buildRoomList();
 }
@@ -663,7 +688,8 @@ const TOUR = [
   V('P','Birou','Birou sub fereastră, dulap pe tot peretele',[3.55,1.6,7.5],[0.8,0.7,8.7]),
   V('P','Baie 2','WC și lavoar pe perete, duș walk-in pe toată lățimea',[4.3,1.65,6.75],[5.2,0.6,9.2]),
   V('P','Ieșire din bucătărie','Ușa bucătăriei se deschide direct spre terasă și grătar',[10.0,1.6,3.85],[16.0,0.6,3.85]),
-  V('P','Scări spre terasă','Scara cu balustradă urcă din grădină direct pe terasă, lângă ușa bucătăriei',[21.5,-1.0,12.5],[16.6,-1.2,5.2]),
+  V('P','Scări spre terasă','Scara urcă din grădină pe terasă, lângă ușa bucătăriei; aleea duce spre demisol',[21.5,0.8,12.5],[16.6,-0.6,5.0]),
+  V('P','Coborâre la demisol','Din grădină, trepte coboară într-o curte joasă cu trotuar până la ușile demisolului',[19.5,2.2,17.5],[13.2,-2.4,8.0]),
   V('P','Terasă','Terasă mare: grătar cu blat, masă pentru 6 sub pergolă, șezlonguri, trepte spre grădină',[18.6,3.4,11.8],[13.6,0.3,3.2]),
   OV.E,
   V('E','Living etaj','Perete de sticlă deschis spre loggia cu vedere spre oraș',[5.3,1.65,5.6],[0.2,1.0,7.2]),
@@ -674,7 +700,7 @@ const TOUR = [
   V('E','Dormitor 3','Pat 180×200, dulap în nișă, birou',[8.75,1.6,5.75],[11.3,0.6,8.8]),
   V('E','Baie mare','Lavoar dublu, duș walk-in în colț, WC',[6.55,1.7,6.8],[7.3,0.5,9.3]),
   OV.D,
-  V('D','Trotuar exterior','Trotuar pavat pe lângă ușile demisolului, care duce la scara terasei',[13.3,1.6,11.0],[13.0,0.5,1.5]),
+  V('D','Trotuar exterior','Curte joasă cu trotuar pavat în fața ușilor, zid de sprijin și pământ cu iarbă deasupra',[13.25,1.6,9.9],[13.0,0.6,0.5]),
   V('D','Atelier','Bancuri de lucru cu panou de scule, dulap de scule, fierăstrău, rafturi; ușa spre exterior liberă',[8.75,1.65,6.3],[11.4,0.7,8.6]),
   V('D','Cameră tehnică','Puffer, boiler, centrală, vas de expansiune, tablouri electrice, invertor și baterii',[11.7,1.65,2.6],[9.4,1.0,4.3]),
   V('D','Scară & depozitare','Rafturi metalice pe toată lungimea, dulap închis',[7.8,1.6,9.2],[6.4,0.9,4.5]),
@@ -728,7 +754,7 @@ function frame(now){
   for(const k in floors) floors[k].walls.scale.y=state.wall;
   const sw=state.wall; for(const o of TALL) o.scale.y=sw; for(const t of TALLM){ t.m.position.y=t.py*sw; t.m.scale.y=t.sy*sw; }
   const hv=sw>0.75; for(const o of HIGH) o.visible=hv;
-  { const gt = state.mode==='D'? -0.07 : state.mode==='P'? -FH-0.07 : state.mode==='all'? state.offsets.D-0.07 : -0.3; ground.position.y += (gt-ground.position.y)*Math.min(1,dt*4); }
+  { const gt = state.mode==='D'? -0.62 : state.mode==='P'? -FH-0.62 : state.mode==='all'? state.offsets.D-0.62 : -0.3; ground.position.y += (gt-ground.position.y)*Math.min(1,dt*4); }
   if(anim.active){ anim.t+=dt/anim.dur; const e=ease(Math.min(1,anim.t));
     camera.position.lerpVectors(anim.p0,anim.p1,e); controls.target.lerpVectors(anim.t0,anim.t1,e);
     camera.fov=anim.fov0+(anim.fov1-anim.fov0)*e; camera.updateProjectionMatrix();
