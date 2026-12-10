@@ -33,6 +33,9 @@
   #walkUI{display:none}
   body.walking .panel,body.walking #hint,body.walking .mhint{display:none!important}
   body.walking #walkUI{display:block}
+  #wLvl{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+  #wLvl button{height:40px;padding:0 13px;font-size:13.5px}
+  @media (max-width:560px){ #wLvl{top:calc(64px + env(safe-area-inset-top))} body.touchdev.walking #wHelp{top:calc(114px + env(safe-area-inset-top))} }
   #wExit{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;height:44px;padding:0 16px;font-size:14px;font-weight:600;z-index:5}
   #wRoom{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;background:rgba(31,29,26,.82);color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;pointer-events:none}
   #wRoom small{display:block;font-weight:400;font-size:11.5px;opacity:.8}
@@ -121,6 +124,7 @@
 <div id="cap"><b></b><span></span></div>
 <div id="walkUI">
   <button id="wExit">Ieși</button>
+  <div id="wLvl"><button data-l="D">Demisol</button><button data-l="P">Parter</button><button data-l="E">Etaj</button></div>
   <div id="wRoom">Hol intrare<small>Parter</small></div>
   <div id="wHelp"></div>
   <div id="joy"><div id="joyK"></div></div>
@@ -892,7 +896,13 @@ function hideHelp(){ clearTimeout(helpT); helpT=setTimeout(()=>helpEl.style.opac
 const lvlName={D:'Demisol',P:'Parter',E:'Etaj'};
 function roomAt(k,x,y){ if(k==='P'&&x>12.3) return 'Terasă'; if(inStair(x,y)) return 'Scară'; for(const r of floors[k].rooms){ if(x>=r.x1&&x<=r.x2&&y>=r.y1&&y<=r.y2) return r.name; } return lvlName[k]; }
 let lastRoom='';
+const WSTART={P:{x:1.0,y:6.0,yaw:-Math.PI/2},E:{x:7.1,y:4.4,yaw:Math.PI},D:{x:7.3,y:7.2,yaw:-Math.PI/2}};
+let prevMode='P';
+function placeAt(L){ const st=WSTART[L]; Object.assign(W8,{x:st.x,y:st.y,yaw:st.yaw,pitch:-0.05,level:L,stair:null}); W8.camY=OFFW[L]+1.6; lastRoom='';
+  document.querySelectorAll('#wLvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===L)); }
+document.querySelectorAll('#wLvl button').forEach(b=>b.onclick=()=>placeAt(b.dataset.l));
 function enterWalk(){
+  const startL = (state.mode==='D'||state.mode==='E') ? state.mode : 'P'; prevMode = state.mode==='all' ? 'all' : startL;
   if(touring) stopTour(); anim.active=false;
   // real heights before mapping obstacles (section view shrinks walls and tall furniture)
   state.wallTarget=state.wall=1; for(const k of FLO) floors[k].walls.scale.y=1; for(const o of TALL) o.scale.y=1; for(const t of TALLM){ t.m.position.y=t.py; t.m.scale.y=t.sy; }
@@ -902,7 +912,7 @@ function enterWalk(){
   state.mode='walk'; for(const k of FLO){ floors[k].root.visible=true; state.offT[k]=state.offsets[k]=OFFW[k]; floors[k].root.position.y=OFFW[k]; floors[k].labels.visible=false; }
   if(floors.P.plinth) floors.P.plinth.visible=false; if(floors.P.terrain) floors.P.terrain.visible=false; roof.visible=true;
   state.wallTarget=state.wall=1; hemi.intensity=0.8; amb.intensity=0.14;
-  Object.assign(W8,{x:1.0,y:6.0,yaw:-Math.PI/2,pitch:-0.05,level:'P',stair:null}); W8.camY=1.6;
+  placeAt(startL);
   camera.rotation.order='YXZ';
   const asp=innerWidth/innerHeight; camera.fov = asp<1 ? Math.min(95, 2*Math.atan(Math.tan(37*DEG)/asp)/DEG*0.82) : 72;
   resize(); camera.updateProjectionMatrix();
@@ -912,7 +922,7 @@ function enterWalk(){
 function exitWalk(){
   walking=false; document.body.classList.remove('walking'); controls.enabled=true; roof.visible=false;
   hemi.intensity=0.62; amb.intensity=0; camera.rotation.order='XYZ';
-  resize(); setMode('P'); setWalls(0.42); flyTo(OV.P,1.6); setTimeout(()=>cap.classList.remove('show'),2500);
+  resize(); const back=OV[prevMode]||OV.P; setMode(back.f); setWalls(0.42); flyTo(back,1.6); setTimeout(()=>cap.classList.remove('show'),2500);
 }
 document.getElementById('walkBtn').onclick=enterWalk;
 document.getElementById('wExit').onclick=exitWalk;
@@ -936,7 +946,7 @@ function walkUpdate(dt){
   camera.rotation.set(W8.pitch,W8.yaw,0,'YXZ');
   const lvl=W8.stair? (uStair(W8.x,W8.y)>FH/2? FLO[FLO.indexOf(W8.stair)+1] : W8.stair) : W8.level;
   const rn=roomAt(lvl,W8.x,W8.y)+'|'+lvl;
-  if(rn!==lastRoom){ lastRoom=rn; const [a,b]=rn.split('|'); document.getElementById('wRoom').innerHTML=''; const t=document.createTextNode(a); const sm=document.createElement('small'); sm.textContent=lvlName[b]; const wr=document.getElementById('wRoom'); wr.appendChild(t); wr.appendChild(sm); }
+  if(rn!==lastRoom){ lastRoom=rn; document.querySelectorAll('#wLvl button').forEach(b=>b.classList.toggle('on',b.dataset.l===lvl)); const [a,b]=rn.split('|'); document.getElementById('wRoom').innerHTML=''; const t=document.createTextNode(a); const sm=document.createElement('small'); sm.textContent=lvlName[b]; const wr=document.getElementById('wRoom'); wr.appendChild(t); wr.appendChild(sm); }
 }
 function tryMove(nx,ny){
   const x=W8.x,y=W8.y;
