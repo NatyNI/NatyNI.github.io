@@ -245,6 +245,15 @@ const P = {
     b(g,w-0.4,0.6,0.04,0,0.22,0.19,M.screen,false); b(g,w-0.55,0.06,0.02,0,0.26,0.215,M.fire,false);
     for(let i=0;i<6;i++) b(g,0.08,0.12+((i*5)%3)*0.07,0.02,-0.38+i*0.15,0.3,0.215,M.fire,false);
     b(g,w+0.1,0.05,0.45,0,1.1,0.03,M.wood2); b(g,w,1.3,0.32,0,1.15,-0.03,M.cab); b(g,1.1,0.64,0.04,0,1.45,0.15,M.screen); return g; },
+  hallBench(w=1.1){ const g=new THREE.Group(); g.userData.tall=true;
+    b(g,w,0.05,0.4,0,0.42,0,M.wood2); b(g,w-0.04,0.06,0.36,0,0.47,0.01,M.f2);
+    for(const sx of [-1,1]) b(g,0.04,0.42,0.38,sx*(w/2-0.02),0,0,M.wood2); b(g,w-0.08,0.03,0.36,0,0.12,0,M.wood2);
+    for(let i=0;i<3;i++){ b(g,0.12,0.09,0.26,-w*0.3+i*w*0.3,0.15,0.02,M.books[i]); b(g,0.12,0.09,0.26,-w*0.3+i*w*0.3+0.13,0.15,0.02,M.books[i]); }
+    b(g,w,1.1,0.03,0,0.85,-0.185,M.wood2); b(g,w,0.03,0.28,0,1.95,-0.06,M.wood2);
+    const n=5; for(let i=0;i<n;i++){ const x=-w/2+0.12+i*(w-0.24)/(n-1); b(g,0.025,0.025,0.09,x,1.65,-0.13,M.metal); }
+    b(g,0.42,0.75,0.16,-w*0.28,0.98,-0.08,M.f1); b(g,0.36,0.6,0.14,w*0.05,1.08,-0.09,M.acc); b(g,0.18,0.3,0.1,w*0.36,1.28,-0.1,M.f2);
+    b(g,0.32,0.22,0.22,w*0.25,1.98,-0.06,M.books[2]); cyl(g,0.12,0.12,-w*0.25,1.98,-0.06,M.f2,14);
+    return g; },
   stool(){ const g=new THREE.Group(); cyl(g,0.18,0.06,0,0.66,0,M.f2,16); cyl(g,0.025,0.66,0,0,0,M.metal,8); cyl(g,0.17,0.02,0,0,0,M.metal,16); cyl(g,0.15,0.015,0,0.3,0,M.metal,16,0.15); return g; },
   island(w=1.8,d=0.9){ const g=new THREE.Group(); b(g,w-0.1,0.1,d-0.4,0,0,0,M.dark); b(g,w-0.1,0.76,d-0.36,0,0.1,0,M.cab);
     b(g,w+0.1,0.05,d+0.1,0,0.86,0,M.counter);
@@ -475,7 +484,7 @@ function buildParter(){
   // Hol intrare
   place(g,P.wardrobe(1.04,0.4,2.4),2.16,6.88,180);
   place(g,P.wardrobe(1.04,0.4,2.4),2.16,5.38,0);
-  place(g,P.sideboard(1.1),3.23,5.4,0);
+  place(g,P.hallBench(1.1),3.23,5.39,0);
   place(g,P.rug(2.4,0.9,M.f2),2.4,5.75);
   // Birou / oaspeți
   place(g,P.desk(1.5,0.7),0.78,8.03,90);
@@ -695,7 +704,7 @@ const TOUR = [
   V('P','Living','Șemineu cu TV deasupra, canapea în L, trei fotolii, ca în proiect',[11.4,1.7,9.0],[9.2,0.8,5.2]),
   V('P','Dining','Masă pentru 8 persoane, trei lustre suspendate, deschis spre living',[6.4,1.6,4.0],[7.6,0.7,9.0]),
   V('P','Bucătărie','Mobilier în L care continuă cu o insulă cu 4 scaune de bar, cămară în perete',[11.7,1.6,4.0],[8.9,0.9,1.0]),
-  V('P','Hol intrare','Dulapuri de o parte și de alta, comodă pentru încălțăminte',[0.7,1.6,5.6],[5.5,1.0,6.6]),
+  V('P','Hol intrare','Bancă pentru încălțat cu cuiere și raft deasupra, dulapuri de o parte și de alta',[5.6,1.65,6.1],[2.4,0.9,5.45]),
   V('P','Dormitor matrimonial','Pat 180×200, dulap de 2 m și masă de toaletă cu oglindă',[3.6,1.65,4.2],[1.4,0.5,1.1]),
   V('P','Baie','Duș cu sticlă în colț, WC sub fereastră, lavoar pe perete',[5.25,1.65,2.5],[4.3,0.8,0.7]),
   V('P','Spălătorie','Mașină de spălat și uscător sub blat, dulapuri deasupra, boiler',[5.3,1.6,3.6],[4.5,0.7,4.85]),
