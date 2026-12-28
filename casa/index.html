@@ -578,6 +578,22 @@ function terrain(g,base){
   for(const [x,y,h] of [[-7.5,1.5,2.4],[-6.0,-1.8,2.0],[-7.2,8.6,2.2]]){ cyl(t,0.11,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.27,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.19,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
   for(let y=-3.2;y<5.3;y+=0.55) sph(t,0.32,X(-9.55),G+0.25,Z(y),M.leaf2);
   for(let y=6.75;y<10.4;y+=0.55) sph(t,0.32,X(-9.55),G+0.25,Z(y),M.leaf2);
+  // ---- forest behind the house (east) ----
+  { const ff=std('#5f6f40',{roughness:1}); ff.map=TX.grass;
+    pbox(t,20.5,-3.5,44,16.5,base-0.5,base+0.3,M.earth2,false); pbox(t,20.5,-3.5,44,16.5,base+0.3,G-0.06,M.earth,false); pbox(t,20.5,-3.5,44,16.5,G-0.06,G,ff,false);
+    let sd=97; const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const pines=[], decid=[];
+    for(let i=0;i<170;i++){ const x=21.2+r()*22.3, y=-3.0+r()*19.0; if(x<23 && r()<0.5) continue; (r()<0.6?pines:decid).push([x,y,0.75+r()*0.6]); }
+    const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), v=new THREE.Vector3(), sc=new THREE.Vector3();
+    const inst=(geo,mat,n,fill)=>{ const im=new THREE.InstancedMesh(geo,mat,n); im.castShadow=true; im.receiveShadow=true; let k=0; fill((x,y,z,sx,sy,sz)=>{ v.set(x,y,z); sc.set(sx,sy,sz); m4.compose(v,q,sc); im.setMatrixAt(k++,m4); }); im.instanceMatrix.needsUpdate=true; t.add(im); };
+    const trunk=new THREE.CylinderGeometry(0.12,0.18,1,8), cone=new THREE.ConeGeometry(1,1,10), ball=new THREE.SphereGeometry(1,12,9);
+    const pineM=std('#2a3f27',{roughness:1}), leafA=std('#4a6a35',{roughness:1}), leafB=std('#5b7a3f',{roughness:1}); for(const m of [pineM,leafA,leafB]) m.envMapIntensity=0.25;
+    inst(trunk,M.wood2,pines.length+decid.length,add=>{ for(const [x,y,s] of pines) add(X(x),G+1.0*s,Z(y),s,2.0*s,s); for(const [x,y,s] of decid) add(X(x),G+1.4*s,Z(y),s,2.8*s,s); });
+    inst(cone,pineM,pines.length*3,add=>{ for(const [x,y,s] of pines) for(let j=0;j<3;j++) add(X(x),G+(2.6+j*1.9)*s,Z(y),(1.7-j*0.4)*s,(3.0-j*0.4)*s,(1.7-j*0.4)*s); });
+    inst(ball,leafA,decid.length*2,add=>{ for(const [x,y,s] of decid){ add(X(x),G+4.2*s,Z(y),2.0*s,1.8*s,2.0*s); add(X(x)+0.7*s,G+5.3*s,Z(y)-0.4*s,1.4*s,1.3*s,1.4*s); } });
+    inst(ball,leafB,decid.length,add=>{ for(const [x,y,s] of decid) add(X(x)-0.8*s,G+4.8*s,Z(y)+0.6*s,1.3*s,1.2*s,1.3*s); });
+    for(let y=-3.2;y<16.4;y+=0.7) sph(t,0.45+((y*7)%3)*0.1,X(20.9),G+0.3,Z(y),leafB);
+  }
   // garden touches
   for(const [x,y,h] of [[19.8,-2.4,2.6],[-3.0,-2.2,2.2],[-2.8,1.2,2.6]]){ cyl(t,0.12,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.28,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
   for(const [x,y,h] of [[20.0,4.6,2.8],[19.6,-0.2,2.2]]){ cyl(t,0.12,h*0.45,X(x),G,Z(y),M.wood2,8); sph(t,h*0.28,X(x),G+h*0.6,Z(y),M.leaf); sph(t,h*0.2,X(x)+0.3,G+h*0.75,Z(y)+0.2,M.leaf2); }
@@ -922,6 +938,7 @@ const TOUR = [
   V('P','Living','Șemineu cu TV deasupra, canapea în L, trei fotolii, ca în proiect',[11.5,1.6,6.2],[8.9,0.9,8.6]),
   V('P','Dining','Masă pentru 8 persoane, trei lustre suspendate, deschis spre living',[6.4,1.6,4.0],[7.6,0.7,9.0]),
   V('P','Bucătărie','Mobilier pe trei laturi: continuă sub fereastra din dreapta și se unește cu insula cu 3 scaune de bar',[11.7,1.6,4.0],[8.9,0.9,1.0]),
+  V('P','Pădurea din spate','În spatele casei, după terasă și grădină, începe pădurea',[14.5,3.2,16.5],[28.0,2.0,3.0],true),
   V('P','Gard și parcare','Gard din lemn de stejar la 10 m de casă, cu poartă și poartă auto; parcări între gard și stradă',[-20.5,1.2,-2.0],[-10,-0.6,7.0],true),
   V('P','Intrarea','Podest la ușă cu trepte pe toate cele trei laturi și alee până la mașină',[-6.2,0.6,11.2],[-0.6,-0.4,6.0],true),
   V('P','Hol intrare','Dulap și bancă cu cuiere pe o singură parte; în față oglindă mare',[5.6,1.65,6.1],[2.4,0.9,5.45]),
